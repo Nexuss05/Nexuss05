@@ -17,7 +17,9 @@ skill 800 520 skill-legal-platform.png id=legal-platform
 skill 800 520 skill-app-store-release.png id=app-store-release
 site 1600 560 website.png
 appstore 1600 640 app-store.png
-footer 1600 300 footer.png"
+article 1600 560 article-settings-bundle.png
+footer 1600 300 footer.png
+avatar 460 460 avatar.png"
 echo "$IMAGES" | while read -r name w h out query; do
   [ $# -gt 0 ] && [ "$1" != "$name" ] && [ "$1" != "${out%.png}" ] && continue
   for lang in ${LANGS:-en}; do

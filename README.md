@@ -41,6 +41,15 @@ Same two lines for `aura-design`, `legal-platform` and `app-store-release`. Code
   <a href="https://apps.apple.com/app/id6803687792">PodsControl</a>
 </p>
 
+<br>
+
+<a href="https://www.cotenamatteo.com/articles/SettingsBundle/"><img src="assets/article-settings-bundle.png" width="100%" alt="Article, Swift, iOS: Settings Bundle. Bring your app's preferences into the iOS Settings app with a Settings.bundle: a Root.plist toggle switch specifier and the resulting settings screen with dark mode, notifications, volume and username. Read the article."></a>
+
+<p align="center">
+  <a href="https://www.cotenamatteo.com/articles/SettingsBundle/">Read the article</a> ·
+  <a href="https://github.com/Nexuss05/Settings-Bundle">Example project on GitHub</a>
+</p>
+
 <img src="assets/footer.png" width="100%" alt="Say hi from Naples, Italy. Let's build something: cotenamatteo.com, LinkedIn, Behance, Buy me a coffee.">
 
 <p align="center">

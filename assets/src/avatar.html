@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+  body { width: 460px; height: 460px; }
+  #ape { position: absolute; left: 0; top: 0; width: 460px; height: 460px; z-index: 1; image-rendering: auto; }
+</style></head>
+<body>
+<canvas id="ape"></canvas>
+<script src="dither.js"></script>
+<script src="shapes.js"></script>
+<script>
+  // Profile picture: the blue background of avatar-original.jpg is removed (flood fill from the edges,
+  // stopped by the black outlines of the drawing) and replaced with a dithered planet in the profile inks.
+  // ?mask=1 shows the cut-out on white, to check it.
+  const MASK = new URLSearchParams(location.search).get("mask") === "1";
+  const ctx = backdrop();
+  if (MASK) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 460, 460); }
+  else {
+    const hz = noise1(17, 60), hz2 = noise1(19, 25);
+    // a big planet right behind the head, so its lit rim frames it like an aura
+    const cx = 262, cy = 205, R = 178;
+    const planet = raymarch((p) => sdSphere(p, 1), { cx, cy, scale: R, ambient: 0.3 });
+    dither(ctx, (x, y) => {
+      const s = planet(x, y);
+      const h = 392 + 16 * hz(x) + 8 * hz2(x);
+      const ground = 1.1 * smooth(h - 20, h + 40, y);
+      if (s >= 0) return Math.max(s, ground);
+      return Math.max(ground, halo(x, y, cx, cy, R, 0.8, 0.2));
+    });
+    stars(ctx, 36, 5, [0, 0, 460, 380], [[60, 0, 460, 400]]);
+  }
+
+  const img = new Image();
+  img.onload = () => {
+    const N = img.naturalWidth;                  // 460
+    const src = document.createElement("canvas"); src.width = src.height = N;
+    const s = src.getContext("2d"); s.drawImage(img, 0, 0);
+    const d = s.getImageData(0, 0, N, N), px = d.data;
+    // background colour: median of the border pixels
+    const border = [];
+    for (let i = 0; i < N; i++) for (const [x, y] of [[i, 0], [i, N - 1], [0, i], [N - 1, i]]) {
+      const k = (y * N + x) * 4; if (px[k + 2] > px[k] + 60) border.push([px[k], px[k + 1], px[k + 2]]);
+    }
+    const med = (j) => border.map((c) => c[j]).sort((a, b) => a - b)[border.length >> 1];
+    const bg = [med(0), med(1), med(2)];
+    const dist = (k) => Math.hypot(px[k] - bg[0], px[k + 1] - bg[1], px[k + 2] - bg[2]);
+    // flood fill from every border pixel close to the background colour
+    const TOL = 70, isBg = new Uint8Array(N * N), q = [];
+    const push = (x, y) => { const i = y * N + x; if (!isBg[i] && dist(i * 4) < TOL) { isBg[i] = 1; q.push(i); } };
+    for (let i = 0; i < N; i++) { push(i, 0); push(i, N - 1); push(0, i); push(N - 1, i); }
+    while (q.length) {
+      const i = q.pop(), x = i % N, y = (i / N) | 0;
+      if (x > 0) push(x - 1, y); if (x < N - 1) push(x + 1, y);
+      if (y > 0) push(x, y - 1); if (y < N - 1) push(x, y + 1);
+    }
+    // soft edge: foreground pixels touching the background get alpha from how blue they are
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x, k = i * 4;
+      if (isBg[i]) { px[k + 3] = 0; continue; }
+      const nb = (x > 0 && isBg[i - 1]) || (x < N - 1 && isBg[i + 1]) || (y > 0 && isBg[i - N]) || (y < N - 1 && isBg[i + N]);
+      if (nb) px[k + 3] = Math.round(255 * clamp((dist(k) - 40) / 80, 0.25, 1));
+    }
+    s.putImageData(d, 0, 0);
+    const out = document.getElementById("ape");
+    out.width = out.height = 920;                // 2x for Retina, the drawing is upscaled smoothly
+    const o = out.getContext("2d");
+    o.imageSmoothingQuality = "high";
+    o.drawImage(src, 0, 0, 920, 920);
+    document.title = "bg " + bg.join(",");
+  };
+  img.src = "avatar-original.jpg";
+</script>
+</body></html>
