@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+  body { width: 1600px; height: 640px; }
+  .head { left: 60px; top: 50px; width: 1100px; }
+  .eyebrow { font-size: 24px; }
+  h2 { font-size: 60px; margin: 8px 0 0; }
+  .cta { right: 60px; top: 92px; }
+  .btn { font-size: 26px; padding: 14px 26px; }
+  .apps { left: 60px; top: 210px; display: flex; gap: 22px; }
+  .app { width: 228px; height: 350px; padding: 22px 0 0; text-align: center; }
+  .app canvas { display: block; margin: 0 auto 18px; }
+  .app h3 { font-size: 29px; margin-bottom: 4px; letter-spacing: -.01em; }
+  .app p { font-size: 21px; }
+  .app .plat { display: inline-block; margin-top: 12px; font-size: 17px; color: #b296ff; border: 2px solid #7c48ff; padding: 3px 10px; }
+</style></head>
+<body>
+  <div class="layer head">
+    <div class="eyebrow" data-it="App Store · sviluppatore Matteo Cotena">App Store · developer Matteo Cotena</div>
+    <h2 data-it="Le mie app sull'App Store">My apps on the App Store</h2>
+  </div>
+  <div class="layer cta"><span class="btn" data-it="Vedi sull'App Store →">See them on the App Store →</span></div>
+  <div class="layer apps" id="apps"></div>
+<script src="dither.js"></script>
+<script src="shapes.js"></script>
+<script>
+  // Icons are pixelated in 4 px cells, in their own colors, like the colored objects of the Aura banner.
+  const APPS = [
+    ["circumtime.jpg", "CircumTime", "Travel", "Viaggi", "iPhone · iPad"],
+    ["poseguard.jpg", "PoseGuard", "Health & Fitness", "Salute e fitness", "iPhone · iPad"],
+    ["juan.jpg", "Juan The Game", "Games", "Giochi", "iPhone · iPad"],
+    ["cuorino.jpg", "Cuorino", "Lifestyle", "Stile di vita", "iPhone"],
+    ["nicokitty.jpg", "NicoKitty", "Health & Fitness", "Salute e fitness", "iPhone"],
+    ["podscontrol.png", "PodsControl", "Utilities", "Utility", "Mac"],
+  ];
+  const box = document.getElementById("apps");
+  const loads = APPS.map(([file, name, genre, genreIt, plat]) => {
+    const el = document.createElement("div"); el.className = "box app";
+    const c = document.createElement("canvas"); c.width = 144; c.height = 144; c.style.width = c.style.height = "144px";
+    el.innerHTML = `<h3></h3><p class="muted"></p><span class="plat mono"></span>`;
+    el.prepend(c);
+    el.querySelector("h3").textContent = name;
+    el.querySelector("p").textContent = LANG === "it" ? genreIt : genre;
+    el.querySelector(".plat").textContent = plat;
+    box.appendChild(el);
+    return new Promise((ok) => {
+      const img = new Image(); img.onload = () => { pixelImage(c.getContext("2d"), img, 0, 0, 144, 4); ok(); }; img.src = "icons/" + file;
+    });
+  });
+  const ctx = backdrop();
+  const hz = noise1(41, 90), hz2 = noise1(43, 40);
+  dither(ctx, (x, y) => {
+    // ground under the tiles, and a soft glow in the top right corner
+    const h = 600 + 18 * hz(x) + 10 * hz2(x);
+    const ground = 1.1 * smooth(h - 30, h + 50, y);
+    const corner = 1.4 * (1 - smooth(0.0, 1.0, Math.hypot((x - 1600) / 520, y / 200)));
+    return Math.max(ground, corner);
+  });
+  stars(ctx, 40, 23, [0, 0, 1600, 200], [[50, 40, 1100, 190], [1080, 80, 1560, 170]]);
+</script>
+</body></html>

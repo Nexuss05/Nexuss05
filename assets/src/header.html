@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+  body { width: 1280px; height: 620px; }
+  .left { left: 72px; top: 64px; width: 740px; }
+  .name { margin: 10px 0 14px -4px; }
+  .name .dither-text { font-size: 80px; font-weight: 800; letter-spacing: -.01em; }
+  .sub { font-size: 26px; line-height: 1.42; margin-bottom: 24px; }
+  .lines { font-size: 19px; line-height: 1.58; font-weight: 700; margin-top: 14px; }
+  .card { left: 868px; top: 150px; width: 352px; padding: 22px 26px 16px; }
+  .card h3 { font-size: 22px; margin-bottom: 18px; }
+  .card li { list-style: none; font-size: 19px; height: 48px; }
+  .card li:last-child { font-weight: 700; }
+</style></head>
+<body>
+  <div class="layer left">
+    <div class="eyebrow" data-it="Full stack engineer · Napoli">Full stack engineer · Naples, Italy</div>
+    <div class="name"><span class="dither-text">Matteo Cotena</span></div>
+    <p class="sub muted" data-it="Costruisco prodotti dal frontend al backend,<br>e le skill per agenti AI che li portano online.">I build products end to end, and the AI agent<br>skills that help ship them.</p>
+    <div><span class="pill">TypeScript</span><span class="pill">Swift</span><span class="pill">Python</span><span class="pill">Supabase</span><span class="pill">Vercel</span><span class="pill">Rust</span></div>
+    <div><span class="pill v">Claude Code</span><span class="pill v">Agent Skills</span><span class="pill v">MCP</span><span class="pill v">Codex</span><span class="pill v">Cursor</span></div>
+    <p class="lines" data-it="Web, mobile e backend · dall'idea alla produzione<br>skill open source per Claude Code, Codex, Cursor, Copilot">Web, mobile and backend · from idea to production<br>open-source skills for Claude Code, Codex, Cursor, Copilot</p>
+  </div>
+  <div class="layer box card">
+    <h3 data-it="Pubblicato di recente">Shipping lately</h3>
+    <ul>
+      <li><span class="check"></span>Company Brain</li>
+      <li><span class="check"></span>Aura Design</li>
+      <li><span class="check"></span>Legal Platform</li>
+      <li><span class="check"></span>App Store Release</li>
+      <li><span class="play"></span><span data-it="6 app sull'App Store">6 apps on the App Store</span></li>
+    </ul>
+  </div>
+<script src="dither.js"></script>
+<script src="shapes.js"></script>
+<script>
+  const ctx = backdrop();
+  const hz = noise1(13, 90), hz2 = noise1(29, 40), side = noise1(5, 60);
+  // a ringed planet behind the card, tilted, lit from the upper left
+  const cx = 1075, cy = 245, scale = 165;
+  const planet = raymarch((p) => Math.min(sdSphere(p, 1.18), sdTorus(p, 1.85, 0.08)),
+                          { cx, cy, scale, rx: 0.42, rz: -0.3, ambient: 0.3 });
+  dither(ctx, (x, y) => {
+    let t = 0;
+    const s = planet(x, y);
+    if (s >= 0) t = s; else t = halo(x, y, cx, cy, 1.18 * scale, 0.85, 0.2);
+    // ground: a wavy violet horizon
+    const h = 560 + 30 * hz(x) + 12 * hz2(x);
+    t = Math.max(t, 1.1 * smooth(h - 26, h + 64, y) + 0.1 * smooth(600, 620, y));
+    // a glow rising on the left edge
+    t = Math.max(t, 0.6 * (1 - smooth(0, 44 + 40 * side(y), x)) * smooth(330, 620, y));
+    return t;
+  });
+  stars(ctx, 80, 7, [0, 0, 1280, 540], [[60, 50, 830, 540], [866, 148, 1222, 520]]);
+  ditherText();
+</script>
+</body></html>

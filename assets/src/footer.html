@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+  body { width: 1600px; height: 300px; }
+  .left { left: 60px; top: 52px; width: 1200px; }
+  .eyebrow { font-size: 24px; }
+  h2 { font-size: 60px; margin: 8px 0 26px; }
+  .row { display: flex; align-items: center; gap: 14px; }
+  .row .dither-text { font-size: 34px; font-weight: 800; }
+  .dot { width: 8px; height: 8px; background: #7c48ff; margin: 0 6px; }
+</style></head>
+<body>
+  <div class="layer left">
+    <div class="eyebrow" data-it="Contatti · Napoli, Italia">Say hi · Naples, Italy</div>
+    <h2 data-it="Costruiamo qualcosa insieme.">Let's build something.</h2>
+    <div class="row"><span class="dither-text">cotenamatteo.com</span><i class="dot"></i><span class="dither-text">LinkedIn</span><i class="dot"></i><span class="dither-text">Behance</span><i class="dot"></i><span class="dither-text">Buy me a coffee</span></div>
+  </div>
+<script src="dither.js"></script>
+<script src="shapes.js"></script>
+<script>
+  const ctx = backdrop();
+  const hz = noise1(3, 90), hz2 = noise1(9, 30);
+  // a small planet setting behind the horizon on the right
+  const cx = 1420, cy = 250, R = 150;
+  const planet = raymarch((p) => sdSphere(p, 1), { cx, cy, scale: R, ambient: 0.3 });
+  dither(ctx, (x, y) => {
+    const h = 268 + 10 * hz(x) + 6 * hz2(x);
+    const ground = 1.1 * smooth(h - 14, h + 26, y);
+    const s = y < h ? planet(x, y) : -1;
+    if (s >= 0) return Math.max(s, ground);
+    return Math.max(ground, halo(x, y, cx, cy, R, 0.6, 0.2) * (y < h ? 1 : 0));
+  });
+  stars(ctx, 30, 31, [0, 0, 1600, 240], [[50, 40, 1240, 260], [1250, 80, 1600, 300]]);
+  ditherText();
+</script>
+</body></html>

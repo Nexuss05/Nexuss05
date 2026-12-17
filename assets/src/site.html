@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+  body { width: 1600px; height: 560px; }
+  .left { left: 60px; top: 60px; width: 600px; }
+  .eyebrow { font-size: 24px; }
+  h2 { font-size: 60px; margin: 10px 0 18px; }
+  .sub { font-size: 28px; line-height: 1.4; margin-bottom: 36px; }
+  .btn { font-size: 26px; padding: 14px 26px; }
+  .win { left: 720px; top: 56px; width: 820px; height: 440px; background: #f4f0ff; color: #06040e; overflow: hidden; }
+  .win .winbar { color: #06040e; border-bottom: 2px solid #06040e; background: #f4f0ff; font-size: 16px; }
+  .win .winbar .sq:nth-child(1) { background: #06040e; } .win .winbar .sq:nth-child(2) { background: #7c48ff; }
+  .win .winbar .sq:nth-child(3) { background: #b296ff; }
+  .win canvas.art { position: absolute; left: 0; top: 40px; }
+  .big { position: absolute; font-size: 112px; font-weight: 800; letter-spacing: -.035em; line-height: 1; z-index: 2; }
+  .b1 { left: 14px; top: 46px; } .b2 { right: 16px; bottom: 6px; }
+  .meta { position: absolute; right: 22px; top: 62px; text-align: right; font-size: 15px; line-height: 1.55; z-index: 2; }
+  .nav { position: absolute; left: 22px; bottom: 22px; font-size: 14px; line-height: 1.6; z-index: 2; }
+  .nav b { color: #7c48ff; font-weight: 700; margin-right: 6px; }
+</style></head>
+<body>
+  <div class="layer left">
+    <div class="eyebrow" data-it="Sito web">Website</div>
+    <h2>cotenamatteo.com</h2>
+    <p class="sub muted" data-it="Portfolio, curriculum, certificati,<br>progetti e articoli.">Portfolio, resume, certificates,<br>projects and articles.</p>
+    <span class="btn" data-it="Visita il sito →">Visit the site →</span>
+  </div>
+  <div class="layer box shadow win">
+    <div class="winbar"><i class="sq"></i><i class="sq"></i><i class="sq"></i>portfolio.cotenamatteo.com</div>
+    <div class="big b1">Matteo</div>
+    <div class="meta" data-it="full stack engineer<br>napoli, italia">full stack engineer<br>based in naples, italy</div>
+    <div class="nav mono" data-it="<b>01.</b>Chi sono <b>02.</b>Curriculum<br><b>03.</b>Certificati <b>04.</b>Progetti <b>05.</b>Articoli"><b>01.</b>About me <b>02.</b>Resume<br><b>03.</b>Certificates <b>04.</b>Projects <b>05.</b>Articles</div>
+    <div class="big b2">Cotena</div>
+  </div>
+<script src="dither.js"></script>
+<script>
+  const ctx = backdrop();
+  const n = noise1(21, 40);
+  dither(ctx, (x, y) => {
+    // dithered hill under the text on the left, fading towards the window
+    const top = 452 + 26 * n(x) - 0.04 * x;
+    return 1.15 * smooth(top - 20, top + 110, y) * (1 - smooth(420, 720, x));
+  });
+  stars(ctx, 30, 17, [0, 0, 1600, 560], [[50, 40, 680, 420], [716, 50, 1556, 512]]);
+
+  // Inside the window: a light page with a dot grid and a dithered flower, like the ASCII art of the site.
+  const win = document.querySelector(".win");
+  const c = document.createElement("canvas"); c.className = "art";
+  c.width = 820; c.height = 400; win.appendChild(c);
+  const g = c.getContext("2d");
+  g.fillStyle = "#f4f0ff"; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#d6d0f0";
+  for (let y = 3; y < c.height; y += 8) for (let x = 3; x < c.width; x += 8) g.fillRect(x, y, 2, 2);
+  const fx = 590, fy = 196, R = 84;
+  for (let j = 0; j * 4 < c.height; j++) for (let i = 0; i * 4 < c.width; i++) {
+    const x = i * 4 + 2, y = j * 4 + 2, dx = x - fx, dy = y - fy;
+    const th = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
+    const edge = R * (0.5 + 0.5 * Math.abs(Math.cos(2.5 * th)));   // five petals
+    let t = 0;
+    if (r < edge) t = 0.3 + 0.62 * (1 - r / edge) + 0.08 * Math.cos(5 * th + 1);
+    if (r < 15) t = 1.2;
+    if (!(t > 0)) continue;
+    const thr = (BAYER[j % 4][i % 4] + 0.5) / 16;
+    if (t >= 1 || t > thr) { g.fillStyle = t > 1.05 ? "#06040e" : "#7c48ff"; g.fillRect(i * 4, j * 4, 4, 4); }
+  }
+</script>
+</body></html>

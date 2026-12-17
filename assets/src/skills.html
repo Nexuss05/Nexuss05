@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+  body { width: 1600px; height: 300px; }
+  .left { left: 60px; top: 48px; width: 1200px; }
+  .eyebrow { font-size: 24px; }
+  h2 { font-size: 64px; margin: 8px 0 22px; }
+  .row { display: flex; align-items: center; gap: 14px; }
+  .row .dither-text { font-size: 34px; font-weight: 800; }
+  .dot { width: 8px; height: 8px; background: #7c48ff; margin: 0 6px; }
+</style></head>
+<body>
+  <div class="layer left">
+    <div class="eyebrow" data-it="Skill per agenti AI · open source · licenza MIT">Agent skills · open source · MIT</div>
+    <h2 data-it="Cosa sto pubblicando">What I'm shipping lately</h2>
+    <div class="row"><span class="dither-text">Claude Code</span><i class="dot"></i><span class="dither-text">Codex</span><i class="dot"></i><span class="dither-text">Cursor</span><i class="dot"></i><span class="dither-text">Copilot</span><i class="dot"></i><span class="dither-text">Gemini CLI</span><i class="dot"></i><span class="dither-text">ChatGPT</span></div>
+  </div>
+<script src="dither.js"></script>
+<script>
+  const ctx = backdrop();
+  const n = noise1(5, 50);
+  dither(ctx, (x, y) => {
+    // a dithered corner rising from the bottom right, like the install images of the skills
+    const k = smooth(1300 + 60 * n(y), 1600, x) * smooth(-40, 300, y + 80 * n(x * 0.7));
+    return 2.1 * k + 0.55 * smooth(250, 300, y) * smooth(900, 1600, x);
+  });
+  stars(ctx, 26, 9, [0, 0, 1600, 300], [[50, 30, 1300, 270]]);
+  ditherText();
+</script>
+</body></html>
